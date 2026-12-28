@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gameRows, placeProblems, tableRows } from './table.mjs';
 
 const USAGE = `usage:
   lessons.mjs find <words...> [--dir PATH]
@@ -159,6 +160,33 @@ function sizeProblems(lessons) {
   return extra ? [problem(extra.path, extra.line, message)] : [];
 }
 
+function rowProblems(row, width) {
+  const count = row.cells.length;
+  return [
+    ...(count === width ? [] : [`row has ${count} cells, header has ${width}`]),
+    ...(row.cells.includes('') ? ['empty cell'] : []),
+  ].map((message) => [row.line, message]);
+}
+
+function numberProblems(games) {
+  return games.flatMap((row, index) => {
+    const number = Number(row.cells[0].match(/^\d+\b/)?.[0]);
+    return number === index + 1 ? [] : [[row.line, `game number must be ${index + 1}`]];
+  });
+}
+
+/** games.md is optional. When it is there, its table must be whole. */
+function gameProblems(path) {
+  if (!existsSync(path)) return [];
+  const lines = readLines(topicFile(path));
+  const rows = tableRows(lines);
+  if (!rows.length) return [problem(path, 1, 'no table')];
+  const width = rows[0].cells.length;
+  const shape = rows.flatMap((row) => rowProblems(row, width));
+  const found = [...placeProblems(lines), ...shape, ...numberProblems(gameRows(rows))];
+  return found.map(([line, message]) => problem(path, line, message));
+}
+
 /** Messages never repeat the match, because CI logs are public. */
 function privacyRules(never) {
   const banned = never.map((word, index) => {
@@ -233,6 +261,7 @@ function allProblems(dir, rules) {
   const found = [
     ...(count ? [] : [problem(resolve(dir), 0, 'no lessons found')]),
     ...lessonProblems(files),
+    ...gameProblems(join(root, 'games.md')),
     ...walk(root).flatMap((entry) => entryProblems(entry, rules)),
   ];
   const safe = found.map((one) => ({ ...one, path: shown(root, one.path, rules) }));
