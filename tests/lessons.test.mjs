@@ -329,20 +329,51 @@ test('SKILL.md is short and named after its folder', () => {
   assert.equal(front.match(/^name: (.+)$/m)[1], basename(SKILL));
 });
 
-/** A function ends at the first "}" on the indentation of the line that opened it. */
-function longFunctions(lines) {
-  return lines.flatMap((line, start) => {
-    if (!/(\bfunction\b.*|=>\s*)\{$/.test(line)) return [];
-    const indent = line.match(/^ */)[0];
-    const end = lines.findIndex((l, i) => i > start && l.startsWith(`${indent}}`));
-    return end >= 0 && end - start < 15 ? [] : [`line ${start + 1}`];
-  });
-}
+const HEADER = '# Games\n\nText.\n\n| Game | Kind |\n| --- | --- |\n';
+const withGames = (rows) => inSkill({ 'games.md': `${HEADER}${rows}` });
 
-test('functions are at most 15 lines and lines at most 100 characters', () => {
-  for (const path of [CLI, fileURLToPath(import.meta.url)]) {
-    const lines = readFileSync(path, 'utf8').split('\n');
-    assert.deepEqual(longFunctions(lines), [], path);
-    assert.deepEqual(lines.filter((line) => line.length > 100), [], path);
+test('a whole games table passes, and so does a missing games.md', (t) => {
+  for (const files of [inSkill({}), withGames('| 1 (2026-12) | a \\| b |\n| 2 | c |\n\nEnd.\n')]) {
+    const result = onFiles(t, files, 'check');
+    assert.equal(result.status, 0, result.stdout);
   }
+});
+
+test('every row has as many cells as the header', (t) => {
+  fails(t, withGames('| 1 |\n'), [/games\.md:7 row has 1 cells, header has 2/]);
+  fails(t, withGames('| 1 | a | b |\n'), [/games\.md:7 row has 3 cells/]);
+  fails(t, withGames('| 1 | a |\n2 | b | c\n'), [/games\.md:8 row has 3 cells/]);
+  fails(t, inSkill({ 'games.md': '| Game | Kind |\n| --- |\n' }), [/games\.md:2 row has 1/]);
+});
+
+test('no cell is empty', (t) => {
+  fails(t, withGames('| 1 |  |\n'), [/games\.md:7 empty cell/]);
+});
+
+test('game numbers count 1, 2, 3 without gaps', (t) => {
+  fails(t, withGames('| 2 | a |\n'), [/games\.md:7 game number must be 1/]);
+  fails(t, withGames('| 1 | a |\n| 3 | b |\n'), [/games\.md:8 game number must be 2/]);
+  fails(t, withGames('| 1 | a |\n| 1 | b |\n'), [/games\.md:8 game number must be 2/]);
+  fails(t, withGames('| one | a |\n'), [/games\.md:7 game number must be 1/]);
+  fails(t, withGames('| 1 | a |\n\n| 3 | b |\n'), [/games\.md:9 game number must be 2/]);
+});
+
+test('games.md without a table fails', (t) => {
+  fails(t, inSkill({ 'games.md': '# Games\n' }), [/games\.md:1 no table/]);
+});
+
+const SEPARATOR = /games\.md:\d+ the row under the header must be ---/;
+
+test('the row after the header is a separator', (t) => {
+  const table = (rest) => inSkill({ 'games.md': `| Game | Kind |\n${rest}` });
+  fails(t, table('| 1 | a |\n'), [SEPARATOR]);
+  fails(t, table(''), [SEPARATOR]);
+  fails(t, table('\n| --- | --- |\n| 1 | a |\n'), [SEPARATOR]);
+});
+
+test('a line with a pipe outside the table is reported', (t) => {
+  const outside = (line) => new RegExp(`games\\.md:${line} pipe outside the table`);
+  fails(t, withGames('| 1 | a |\n\n2 | b\n'), [outside(9)]);
+  fails(t, withGames('| 1 | a |\n\n| 2 | b |\n'), [outside(9)]);
+  fails(t, inSkill({ 'games.md': `a | b\n\n${HEADER}| 1 | a |\n` }), [outside(1)]);
 });

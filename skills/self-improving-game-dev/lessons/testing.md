@@ -29,3 +29,9 @@
 - Why: the builder tests what they thought of
 - Checked: seen, a separate reviewer reported 8 findings after the tests were green (2026-12)
 - Games: 1
+
+## Judge difficulty by the robot's best runs, not only its average
+- When: robot scores do not match how hard real players find a level
+- Why: an average robot fails in ways people do not, so its best runs can be closer to real players
+- Checked: read, https://arxiv.org/abs/2107.12061v1
+- Games: 0
