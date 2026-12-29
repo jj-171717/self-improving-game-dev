@@ -35,3 +35,9 @@
 - Why: material factors alone contain no texture maps; use the same source, add UVs, convert as needed and compare bounds and triangle counts on reimport. Follow https://github.com/jj-171717/self-improving-game-dev/blob/main/skills/realistic-3d-assets/SKILL.md for the full asset workflow
 - Checked: tested, three GLBs contained no UV attributes or images; Blender FBX reimport preserved all triangle counts, UV-bearing objects and bounds within 1 micrometre after UV creation (2026-12)
 - Games: 1
+
+## Preserve a hazard's warning contrast when replacing its placeholder mesh
+- When: a more realistic obstacle is harder to read at gameplay distance
+- Why: thin, dim markings can hide the intended action; compare the old and new asset at the same camera and light, then strengthen the markings without changing collision geometry
+- Checked: tested, widening and brightening a warning symbol improved readability at the same 6 m view; bounds and 516 triangles stayed unchanged and the browser mission passed (2026-12)
+- Games: 1
