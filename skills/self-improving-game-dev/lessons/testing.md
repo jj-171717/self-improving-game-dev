@@ -35,3 +35,9 @@
 - Why: an average robot fails in ways people do not, so its best runs can be closer to real players
 - Checked: read, https://arxiv.org/abs/2107.12061v1
 - Games: 0
+
+## Probe GPU capability and confirm the active rendering path before visual QA
+- When: a game has a high-quality renderer and a fallback for weaker devices
+- Why: fallback gameplay can pass without ever loading the richer renderer; probe the required GPU features on the test device and keep functional and visual results separate
+- Checked: tested, a managed browser lacked WebGL2; three missions passed on the fallback, while the richer PBR renderer remained visually unverified (2026-12)
+- Games: 1
