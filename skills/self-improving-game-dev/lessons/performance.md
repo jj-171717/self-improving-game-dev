@@ -23,3 +23,9 @@
 - Why: pixels already covered by the road and buildings are skipped, so the sky is worked out only where it shows
 - Checked: seen, the picture is right, the time saved was not measured (2026-12)
 - Games: 1
+
+## Time a continuous run against game time on the actual rendering path
+- When: more detailed assets look correct but gameplay slows on a software renderer
+- Why: triangle counts and screenshots miss simulation slowdown; compare wall time with game duration while playing, and keep a cheaper playable quality option
+- Checked: tested, bounded rendering, textures and LOD reduced a cloud software-rendered browser run from 3.37× to 2.47× wall/game time; 26 game seconds took 64.115 wall seconds including cloud/UI overhead, not phone FPS (2026-12)
+- Games: 1
