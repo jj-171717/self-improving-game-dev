@@ -15,7 +15,7 @@ If this copy has no `lessons/` folder, the full skill is at https://github.com/j
 2. **Plan.** Write what the player does in the first 10 seconds, what they see and hear, and a check for "done". Build the smallest version that can be played.
 3. **Build.** Keep the rules (movement, score, traffic, saves) in files that never touch graphics, so tests and robot players can run them without a screen. Keep every tuning number in one file, with its unit.
 4. **Play.** Run the real game and look at it. Then let a robot play it many times. Then get it onto the real device.
-5. **Report.** Sort every claim into checked (say how), only seen, or not checked. Sound that nobody heard and a phone that nobody held are "not checked".
+5. **Report.** Sort every claim into checked (say how), only seen, or not checked. Sound that nobody heard and a phone that nobody held are "not checked". End every message to the user, also a short one, with a team update that names all three: what Opus, Sonnet and Haiku each did since the last message, or that one wasn't needed. Credit only work that really happened.
 6. **Learn.** Write the lessons into `lessons/` before the last message of the session, also when nobody asks for it and when time is short. This is a local edit: "do not publish" does not cancel it. Publishing is a separate step that needs a yes.
 
 If a skill for the exact engine is installed, use it for the engine's API and this one for the loop.
