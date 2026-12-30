@@ -17,3 +17,9 @@
 - Why: perfectly clean and even surfaces are rare in real life
 - Checked: read, https://studioliddell.com/news/photorealism-in-games-a-guide-to-mastering-lifelike-rendering-techniques
 - Games: 0
+
+## Count the triangles the game camera really sees before adding more
+- When: a detailed car or hero prop still looks plain in the game
+- Why: the detail can sit where the camera never looks. Draw each triangle with its own number from the game camera, then compare triangles and pixels per part. For more on racing cars and streets, read https://github.com/jj-171717/self-improving-game-dev/blob/main/skills/realistic-3d-assets/references/racing-games.md
+- Checked: tested, a chase camera saw about 7,600 of 78,900 triangles of one car; rims and brakes held 25,000 of them for under 0.1% of the car's pixels, the tail lamps held 100 (2026-12)
+- Games: 1
